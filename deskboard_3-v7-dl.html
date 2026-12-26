@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeskBoard — サブモニター用ダッシュボード</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #0e1014;
+      --surface: #161920;
+      --surface-2: #1e222c;
+      --border: #2a2f3d;
+      --text: #eef0f4;
+      --text-muted: #8b93a7;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-text: #0b1220;
+      --danger: #f87171;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      --font-main: 'Inter', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f1ec;
+      --surface: #fcfbf8;
+      --surface-2: #eeeae1;
+      --border: #ddd6c7;
+      --text: #1f2328;
+      --text-muted: #666c75;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --accent-text: #ffffff;
+      --danger: #dc2626;
+      --success: #059669;
+      --warn: #d97706;
+      --shadow: 0 6px 20px rgba(31, 35, 40, 0.06);
+    }
+
+    html[data-theme="amber"] {
+      --bg: #0d0907;
+      --surface: #18110c;
+      --surface-2: #241912;
+      --border: #38271b;
+      --text: #f6dcc4;
+      --text-muted: #b08b6a;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --accent-text: #18110c;
+      --danger: #f87171;
+      --success: #a3e635;
+      --warn: #fb923c;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-theme="cyber"] {
+      --bg: #000000;
+      --surface: #090b10;
+      --surface-2: #11151f;
+      --border: #1e293b;
+      --text: #e2f5ff;
+      --text-muted: #6d8ca3;
+      --accent: #22d3ee;
+      --accent-soft: rgba(34, 211, 238, 0.14);
+      --accent-text: #041317;
+      --danger: #fb7185;
+      --success: #34d399;
+      --warn: #facc15;
+      --shadow: 0 0 0 1px rgba(34, 211, 238, 0.08), 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    html[data-theme="terminal"] {
+      --bg: #050a07;
+      --surface: #09120c;
+      --surface-2: #0f1f14;
+      --border: #1d3b27;
+      --text: #bbf7d0;
+      --text-muted: #5a9c72;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --accent-text: #031208;
+      --danger: #f87171;
+      --success: #4ade80;
+      --warn: #facc15;
+      --shadow: 0 0 24px rgba(34, 197, 94, 0.08);
+      --font-main: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Hiragino Kaku Gothic ProN', monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .surface-2 { background-color: var(--surface-2); }
+    .text-muted { color: var(--text-muted); }
+    .border-theme { border-color: var(--border); }
+    .accent-bg { background-color: var(--accent); color: var(--accent-text); }
+    .accent-soft { background-color: var(--accent-soft); color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    .btn-ghost {
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn-ghost:hover {
+      color: var(--text);
+      background-color: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    .btn-active {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    textarea:focus, input:focus { outline: none; }
+
+    .calendar-cell { aspect-ratio: 1 / 1; max-height: 32px; }
+
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .colon-blink { animation: pulse-soft 1.4s ease-in-out infinite; }
+
+    html[data-theme="terminal"] body::after {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.12),
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.45;
+    }
+
+    #focusOverlay { background-color: var(--bg); color: var(--text); }
+    #cmdBackdrop, #eventModalBackdrop { background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
+
+    .kbd {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
+  <!-- Top Bar -->
+  <header class="shrink-0 px-4 sm:px-5 pt-3 pb-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-7 h-7 rounded-lg accent-soft flex items-center justify-center shrink-0">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+      </div>
+      <span class="font-semibold text-sm tracking-tight truncate">DeskBoard</span>
+      <span id="statusBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs text-muted px-2 py-0.5 rounded-full surface-2 border border-theme">
+        <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--success);"></span>
+        <span id="autoSaveLabel">自動保存</span>
+      </span>
+      <span id="telemetryMini" class="hidden md:inline-flex items-center gap-2 text-[11px] font-mono-num text-muted px-2.5 py-0.5 rounded-full surface-2 border border-theme">
+        <span id="miniFps">-- FPS</span>
+        <span class="opacity-40">|</span>
+        <span id="miniBattery">BAT --</span>
+        <span class="opacity-40">|</span>
+        <span id="miniNet">ONLINE</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="cmdOpenBtn" type="button" title="コマンドパレット (Ctrl+K / ⌘K)" class="btn-ghost h-8 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium surface-2 border border-theme">
+        <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">コマンド</span>
+        <span class="hidden md:inline kbd">⌘K</span>
+      </button>
+
+      <button id="ambientBtn" type="button" title="環境音（集中用ブラウンノイズ）" class="btn-ghost h-8 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium">
+        <i data-lucide="cloud-rain" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline" id="ambientLabel">環境音</span>
+      </button>
+
+      <button id="focusModeBtn" type="button" title="時計フォーカスモード" class="btn-ghost h-8 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium">
+        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">大時計</span>
+      </button>
+
+      <button id="themeBtn" type="button" title="テーマ切替（ダーク / ライト / アンバー / サイバー / ターミナル）" class="btn-ghost h-8 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium">
+        <i data-lucide="moon" id="themeIcon" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline" id="themeLabel">ダーク</span>
+      </button>
+
+      <button id="fullscreenBtn" type="button" title="全画面表示" class="btn-ghost h-8 w-8 rounded-lg flex items-center justify-center">
+        <i data-lucide="maximize-2" id="fsIcon" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Bento Grid -->
+  <main class="flex-1 min-h-0 px-4 sm:px-5 pb-4 pt-1 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+    <!-- Left Column: Clock + Compact Timer + Big Calendar/Agenda -->
+    <section class="lg:col-span-5 flex flex-col gap-3 min-h-0">
+      <!-- Clock + Mini Timer Card -->
+      <div class="card rounded-2xl p-4 flex flex-col justify-between shrink-0">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div id="dateDisplay" class="text-sm font-medium text-muted">2026年12月26日（土）</div>
+          <div class="flex items-center gap-1">
+            <span id="isoWeekBadge" class="text-[11px] font-mono-num text-muted px-1.5 py-0.5 rounded surface-2 border border-theme mr-1">W52</span>
+            <button id="toggle24Btn" type="button" class="btn-ghost px-2 py-0.5 rounded-md text-xs font-medium">24h</button>
+            <button id="toggleSecBtn" type="button" class="btn-ghost px-2 py-0.5 rounded-md text-xs font-medium">秒</button>
+          </div>
+        </div>
+
+        <div class="flex items-end justify-between gap-3 my-0.5 flex-wrap sm:flex-nowrap">
+          <div class="flex items-baseline gap-1.5 shrink-0">
+            <div id="clockMain" class="text-5xl sm:text-6xl font-bold tracking-tight tabular-nums leading-none">00:00</div>
+            <div id="clockSec" class="text-xl sm:text-2xl font-semibold text-muted tabular-nums leading-none">00</div>
+            <div id="clockAmPm" class="hidden text-xs font-semibold text-muted ml-0.5">PM</div>
+          </div>
+
+          <!-- Compact Timer tucked right beside the clock -->
+          <div class="rounded-xl surface-2 border border-theme px-3 py-2 flex flex-col gap-1.5 min-w-[178px] flex-1 sm:flex-initial">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1 text-[10px] text-muted">
+                <i data-lucide="timer" class="w-3 h-3 accent-text"></i>
+                <span id="timerModeLabel" class="font-medium">集中</span>
+              </div>
+              <div class="flex items-center gap-0.5">
+                <button type="button" data-preset="25" data-label="集中" class="preset-btn btn-active px-1.5 py-0.2 rounded text-[10px] font-medium cursor-pointer">25</button>
+                <button type="button" data-preset="5" data-label="小休憩" class="preset-btn btn-ghost px-1.5 py-0.2 rounded text-[10px] font-medium cursor-pointer">5</button>
+                <button type="button" data-preset="15" data-label="休憩" class="preset-btn btn-ghost px-1.5 py-0.2 rounded text-[10px] font-medium cursor-pointer">15</button>
+                <button id="muteBtn" type="button" title="通知音ON/OFF" class="btn-ghost w-5 h-5 rounded flex items-center justify-center cursor-pointer">
+                  <i data-lucide="volume-2" id="muteIcon" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5">
+              <div id="timerDisplay" class="text-xl font-bold font-mono-num tabular-nums leading-none">25:00</div>
+              <div class="flex items-center gap-1">
+                <button id="timerMinusBtn" type="button" title="1分減らす" class="btn-ghost w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-semibold border border-theme cursor-pointer">-</button>
+                <button id="timerPlusBtn" type="button" title="1分増やす" class="btn-ghost w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-semibold border border-theme cursor-pointer">+</button>
+                <button id="timerStartBtn" type="button" class="accent-bg h-6 px-2 rounded-md flex items-center gap-1 text-[11px] font-semibold hover:opacity-90 cursor-pointer">
+                  <i data-lucide="play" id="timerStartIcon" class="w-3 h-3"></i>
+                  <span id="timerStartLabel">開始</span>
+                </button>
+                <button id="timerResetBtn" type="button" title="リセット" class="btn-ghost w-6 h-6 rounded-md flex items-center justify-center border border-theme cursor-pointer">
+                  <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="w-full h-1 rounded-full bg-black/20 overflow-hidden">
+              <div id="timerProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 100%; background-color: var(--accent);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-2.5 pt-2 border-t border-theme flex items-center justify-between gap-2 text-[11px] font-mono-num text-muted flex-wrap">
+          <div class="flex items-center gap-3">
+            <span>UTC <strong id="wcUtc" style="color: var(--text);">00:00</strong></span>
+            <span>LON <strong id="wcLon" style="color: var(--text);">00:00</strong></span>
+            <span>NYC <strong id="wcNyc" style="color: var(--text);">00:00</strong></span>
+          </div>
+          <button id="copyEpochBtn" type="button" title="Unixタイムスタンプをコピー" class="btn-ghost px-1.5 py-0.5 rounded text-[11px] font-mono-num flex items-center gap-1">
+            <span>EPOCH</span>
+            <strong id="epochDisplay" class="accent-text">0</strong>
+          </button>
+        </div>
+
+        <div class="mt-2">
+          <div class="flex items-center justify-between text-[11px] text-muted mb-1">
+            <span>今日の進捗</span>
+            <span id="dayProgressText" class="tabular-nums font-medium">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full surface-2 overflow-hidden">
+            <div id="dayProgressBar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background-color: var(--accent);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Big Calendar / Today's Agenda Card -->
+      <div class="card rounded-2xl p-4 sm:p-5 flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+        <div class="flex items-center justify-between gap-2 mb-2 shrink-0 flex-wrap">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <button id="calTitleBtn" type="button" title="今月に戻る" class="text-sm font-semibold hover:opacity-80 transition-opacity truncate">2026年 12月</button>
+            <span id="todayEventCountBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-full accent-soft shrink-0">0件</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center rounded-lg surface-2 border border-theme p-0.5 mr-0.5">
+              <button id="calModeCalendarBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium btn-active cursor-pointer">カレンダー</button>
+              <button id="calModeAgendaBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium btn-ghost cursor-pointer">予定</button>
+            </div>
+            <button id="calPrevBtn" type="button" title="前月" class="btn-ghost w-7 h-7 rounded-lg flex items-center justify-center">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button id="calTodayBtn" type="button" class="btn-ghost px-2 h-7 rounded-lg text-xs font-medium">今日</button>
+            <button id="calNextBtn" type="button" title="翌月" class="btn-ghost w-7 h-7 rounded-lg flex items-center justify-center">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode A: Calendar + compact Today's Events (closest first) -->
+        <div id="calCalendarView" class="flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+          <div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-muted mb-1">
+              <div class="text-red-400">日</div>
+              <div>月</div>
+              <div>火</div>
+              <div>水</div>
+              <div>木</div>
+              <div>金</div>
+              <div class="text-blue-400">土</div>
+            </div>
+            <div id="calendarGrid" class="grid grid-cols-7 gap-1 text-center text-xs tabular-nums"></div>
+          </div>
+
+          <div class="mt-2 pt-2 border-t border-theme shrink-0">
+            <div class="flex items-center justify-between text-[11px] text-muted mb-1">
+              <span class="flex items-center gap-1 font-medium">
+                <i data-lucide="calendar-clock" class="w-3.5 h-3.5 accent-text"></i>
+                <span>今日の予定（近い順）</span>
+              </span>
+              <button id="openTodayEventModalBtn" type="button" class="text-[10px] accent-text hover:underline cursor-pointer">+ 追加/編集</button>
+            </div>
+            <ul id="calTodayCompactList" class="space-y-1 max-h-28 overflow-y-auto pr-0.5"></ul>
+          </div>
+        </div>
+
+        <!-- Mode B: Today's Agenda Widget -->
+        <div id="calAgendaView" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
+            <span id="agendaSubtitle" class="text-xs text-muted">今日の予定（現在時刻に近い順）</span>
+            <button id="agendaAddBtn" type="button" class="accent-bg h-7 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1 hover:opacity-90 cursor-pointer">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>予定を追加</span>
+            </button>
+          </div>
+          <ul id="agendaList" class="flex-1 overflow-y-auto space-y-1.5 pr-0.5 min-h-0"></ul>
+          <div id="agendaEmpty" class="hidden flex-1 flex items-center justify-center text-xs text-muted">
+            今日の予定はありません
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Quick Memo + Tabbed Utility Deck -->
+    <section class="lg:col-span-7 flex flex-col gap-3.5 min-h-0">
+      <!-- Quick Memo Card -->
+      <div id="memoCard" class="card rounded-2xl p-4 flex flex-col min-h-[132px] lg:min-h-0 lg:flex-[0.55] transition-[flex-grow,min-height] duration-200">
+        <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="sticky-note" class="w-4 h-4 accent-text mr-1"></i>
+            <button type="button" data-memo-tab="0" class="memo-tab btn-active px-2.5 py-1 rounded-lg text-xs font-medium border border-theme">メモ 1</button>
+            <button type="button" data-memo-tab="1" class="memo-tab btn-ghost px-2.5 py-1 rounded-lg text-xs font-medium">メモ 2</button>
+            <button type="button" data-memo-tab="2" class="memo-tab btn-ghost px-2.5 py-1 rounded-lg text-xs font-medium">メモ 3</button>
+            <button type="button" data-memo-tab="3" class="memo-tab btn-ghost px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              <span>整形・定型</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <span id="memoCharCount" class="text-xs text-muted tabular-nums mr-1.5">0 文字</span>
+            <button id="copyMemoBtn" type="button" title="メモをコピー" class="btn-ghost h-7 px-2 rounded-lg flex items-center gap-1 text-xs font-medium">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>コピー</span>
+            </button>
+            <button id="clearMemoBtn" type="button" title="メモを消去" class="btn-ghost h-7 px-2 rounded-lg flex items-center gap-1 text-xs font-medium hover:text-red-400">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span id="clearMemoLabel">消去</span>
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="memoInput"
+          placeholder="ここにアイデア、電話番号、一時的なメモをサッと入力…&#10;（内容は自動でブラウザに保存されます）"
+          class="flex-1 w-full resize-none rounded-xl surface-2 border border-theme p-3.5 text-sm leading-relaxed placeholder:opacity-50"
+          style="color: var(--text);"
+        ></textarea>
+
+        <div id="memoToolsBar" class="hidden mt-2 flex items-center gap-1.5 flex-wrap">
+          <button id="memoFormatJsonBtn" type="button" class="btn-ghost px-2 py-1 rounded-lg text-[11px] surface-2 border border-theme cursor-pointer">JSON整形</button>
+          <button id="memoSortLinesBtn" type="button" class="btn-ghost px-2 py-1 rounded-lg text-[11px] surface-2 border border-theme cursor-pointer">行ソート</button>
+          <button id="memoDedupLinesBtn" type="button" class="btn-ghost px-2 py-1 rounded-lg text-[11px] surface-2 border border-theme cursor-pointer">重複行削除</button>
+          <button id="memoInsertTsBtn" type="button" class="btn-ghost px-2 py-1 rounded-lg text-[11px] surface-2 border border-theme cursor-pointer">+ タイムスタンプ</button>
+          <button id="memoInsertChecklistBtn" type="button" class="btn-ghost px-2 py-1 rounded-lg text-[11px] surface-2 border border-theme cursor-pointer">+ テンプレ</button>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-[11px] text-muted">
+          <span id="memoUpdated">未編集</span>
+          <span>タブごとに個別保存 · 数字キー 1/2/3/4（入力外）で切替</span>
+        </div>
+      </div>
+
+      <!-- Bottom Right Tabbed Deck: Tasks / Bookmarks / Net Monitor / System / Converter -->
+      <div id="deckCard" class="card rounded-2xl p-4 flex flex-col min-h-[320px] lg:min-h-0 lg:flex-[1.45] overflow-hidden transition-[flex-grow,min-height] duration-200">
+        <div class="flex items-center justify-between gap-2 mb-2.5 shrink-0 flex-wrap">
+          <div class="flex items-center gap-1 flex-wrap">
+            <button type="button" data-deck-tab="tasks" class="deck-tab btn-active px-2.5 py-1 rounded-lg text-xs font-medium border border-theme flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+              <span>今日のタスク</span>
+              <span id="taskCountBadge" class="text-[11px] font-mono-num opacity-80">0/0</span>
+            </button>
+            <button type="button" data-deck-tab="bookmarks" class="deck-tab btn-ghost px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+              <span>ブックマーク</span>
+              <span id="bookmarkCountBadge" class="text-[11px] font-mono-num opacity-80">0</span>
+            </button>
+            <button type="button" data-deck-tab="net" class="deck-tab btn-ghost px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+              <span>ネット監視</span>
+              <span id="netBadge" class="w-1.5 h-1.5 rounded-full" style="background-color: var(--success);"></span>
+            </button>
+            <button type="button" data-deck-tab="sys" class="deck-tab btn-ghost px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+              <span>デバイス診断</span>
+            </button>
+            <button type="button" data-deck-tab="tools" class="deck-tab btn-ghost px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
+              <span>基数・色変換</span>
+            </button>
+          </div>
+          <button id="clearDoneBtn" type="button" class="btn-ghost h-7 px-2 rounded-lg text-xs font-medium hidden">完了済みを削除</button>
+        </div>
+
+        <!-- Panel: Tasks -->
+        <div id="panelTasks" class="flex-1 flex flex-col min-h-0">
+          <form id="taskForm" class="flex items-center gap-2 mb-2.5 shrink-0">
+            <input
+              id="taskInput"
+              type="text"
+              maxlength="120"
+              placeholder="新しいタスクを追加して Enter..."
+              class="flex-1 h-9 rounded-xl surface-2 border border-theme px-3 text-sm placeholder:opacity-50"
+              style="color: var(--text);"
+            />
+            <button type="submit" class="accent-bg h-9 px-3.5 rounded-xl text-sm font-semibold flex items-center gap-1 hover:opacity-90 transition-opacity shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>追加</span>
+            </button>
+          </form>
+
+          <ul id="taskList" class="flex-1 overflow-y-auto space-y-1.5 pr-1 min-h-0"></ul>
+
+          <div id="taskEmptyState" class="flex-1 flex items-center justify-center text-xs text-muted">
+            タスクはまだありません。上から追加できます。
+          </div>
+        </div>
+
+        <!-- Panel: Bookmarks -->
+        <div id="panelBookmarks" class="hidden flex-1 flex flex-col min-h-0">
+          <form id="bookmarkForm" class="flex items-center gap-2 mb-2.5 shrink-0 flex-wrap sm:flex-nowrap">
+            <input
+              id="bookmarkTitleInput"
+              type="text"
+              maxlength="50"
+              placeholder="名前（例: GitHub）"
+              class="w-full sm:w-36 h-9 rounded-xl surface-2 border border-theme px-3 text-sm placeholder:opacity-50"
+              style="color: var(--text);"
+            />
+            <input
+              id="bookmarkUrlInput"
+              type="text"
+              maxlength="240"
+              placeholder="URL（例: https://github.com）"
+              class="flex-1 h-9 rounded-xl surface-2 border border-theme px-3 text-sm font-mono-num placeholder:opacity-50"
+              style="color: var(--text);"
+            />
+            <button type="submit" class="accent-bg h-9 px-3.5 rounded-xl text-sm font-semibold flex items-center gap-1 hover:opacity-90 transition-opacity shrink-0 cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>追加</span>
+            </button>
+          </form>
+
+          <ul id="bookmarkList" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-1 content-start min-h-0"></ul>
+          <div id="bookmarkEmptyState" class="hidden flex-1 flex items-center justify-center text-xs text-muted">
+            ブックマークはまだありません。よく使うURLを追加できます。
+          </div>
+        </div>
+
+        <!-- Panel: Net Monitor -->
+        <div id="panelNet" class="hidden flex-1 flex flex-col overflow-y-auto pr-1 min-h-0 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+              <input
+                id="netTargetInput"
+                type="text"
+                value="https://www.google.com/generate_204"
+                placeholder="計測対象URL"
+                class="flex-1 h-8 rounded-lg surface-2 border border-theme px-2.5 text-xs font-mono-num"
+                style="color: var(--text);"
+              />
+              <button id="netToggleBtn" type="button" class="accent-bg h-8 px-3 rounded-lg text-xs font-semibold flex items-center gap-1 shrink-0 cursor-pointer">
+                <i data-lucide="play" id="netToggleIcon" class="w-3.5 h-3.5"></i>
+                <span id="netToggleLabel">監視開始</span>
+              </button>
+              <button id="netPingOnceBtn" type="button" class="btn-ghost h-8 px-2.5 rounded-lg text-xs font-medium surface-2 border border-theme shrink-0 cursor-pointer">1回計測</button>
+              <button id="netClearBtn" type="button" class="btn-ghost h-8 px-2 rounded-lg text-xs font-medium cursor-pointer">クリア</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+            <div class="rounded-xl surface-2 border border-theme p-2.5">
+              <div class="text-[10px] text-muted">直近RTT</div>
+              <div id="netLatest" class="text-sm font-mono-num font-semibold accent-text">— ms</div>
+            </div>
+            <div class="rounded-xl surface-2 border border-theme p-2.5">
+              <div class="text-[10px] text-muted">平均 / 最小</div>
+              <div id="netAvgMin" class="text-sm font-mono-num font-semibold">— / —</div>
+            </div>
+            <div class="rounded-xl surface-2 border border-theme p-2.5">
+              <div class="text-[10px] text-muted">最大 / 失敗</div>
+              <div id="netMaxFail" class="text-sm font-mono-num font-semibold">— / 0</div>
+            </div>
+            <div class="rounded-xl surface-2 border border-theme p-2.5">
+              <div class="text-[10px] text-muted">回線情報</div>
+              <div id="netMeta" class="text-xs font-mono-num font-semibold truncate">—</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl surface-2 border border-theme p-2.5 flex-1 min-h-[78px] flex flex-col">
+            <div class="flex items-center justify-between text-[11px] text-muted mb-1">
+              <span>レイテンシ推移（no-cors fetch RTT）</span>
+              <span id="netStatusText" class="font-mono-num">待機中</span>
+            </div>
+            <canvas id="netCanvas" class="w-full flex-1 min-h-[52px] rounded-md"></canvas>
+          </div>
+        </div>
+
+        <!-- Panel: System Telemetry -->
+        <div id="panelSys" class="hidden flex-1 overflow-y-auto pr-1 min-h-0">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div class="rounded-xl surface-2 border border-theme p-2.5">
+              <div class="text-[11px] text-muted mb-0.5">画面 / DPR</div>
+              <div id="sysScreen" class="text-sm font-mono-num font-semibold">—</div>
+              <div id="sysViewport" class="text-[10px] font-mono-num text-muted">VP —</div>
+            </div>
+            <div class="rounded-xl surface-2 border border-theme p-2.5">
+              <div class="text-[11px] text-muted mb-0.5">リフレッシュレート</div>
+              <div id="sysFps" class="text-sm font-mono-num font-semibold accent-text">— FPS</div>
+              <div class="text-[10px] font-mono-num text-muted">rAF実測</div>
+            </div>
+            <div class="rounded-xl surface-2 border border-theme p-2.5">
+              <div class="text-[11px] text-muted mb-0.5">CPU / RAM</div>
+              <div id="sysCpu" class="text-sm font-mono-num font-semibold">— Cores</div>
+              <div id="sysRam" class="text-[10px] font-mono-num text-muted">RAM —</div>
+            </div>
+            <div class="rounded-xl surface-2 border border-theme p-2.5">
+              <div class="text-[11px] text-muted mb-0.5">バッテリー</div>
+              <div id="sysBattery" class="text-sm font-mono-num font-semibold">—</div>
+              <div id="sysBatteryState" class="text-[10px] font-mono-num text-muted">非対応/取得中</div>
+            </div>
+            <div class="rounded-xl surface-2 border border-theme p-2.5">
+              <div class="text-[11px] text-muted mb-0.5">ネットワーク</div>
+              <div id="sysNet" class="text-sm font-mono-num font-semibold">—</div>
+              <div id="sysNetDetail" class="text-[10px] font-mono-num text-muted">—</div>
+            </div>
+            <div class="rounded-xl surface-2 border border-theme p-2.5">
+              <div class="text-[11px] text-muted mb-0.5">JSヒープ</div>
+              <div id="sysHeap" class="text-sm font-mono-num font-semibold">—</div>
+              <div id="sysUptime" class="text-[10px] font-mono-num text-muted">稼働 00:00</div>
+            </div>
+          </div>
+
+          <div class="mt-2 rounded-xl surface-2 border border-theme p-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] text-muted mb-1 flex items-center justify-between">
+                <span>フレームレート推移</span>
+                <span id="sysColorDepth" class="font-mono-num">24-bit</span>
+              </div>
+              <canvas id="fpsCanvas" class="w-full h-10 rounded-md"></canvas>
+            </div>
+          </div>
+
+          <div class="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted px-1">
+            <span id="sysAgent" class="truncate font-mono-num">—</span>
+            <button id="sysCopyBtn" type="button" class="btn-ghost px-2 py-0.5 rounded-md text-[11px] shrink-0">スペックをコピー</button>
+          </div>
+        </div>
+
+        <!-- Panel: Dev / Gadget Converter -->
+        <div id="panelTools" class="hidden flex-1 overflow-y-auto pr-1 min-h-0 space-y-2.5">
+          <div class="rounded-xl surface-2 border border-theme p-3">
+            <div class="text-[11px] text-muted mb-2 flex items-center justify-between">
+              <span>基数変換（DEC / HEX / BIN）</span>
+              <button id="radixResetBtn" type="button" class="btn-ghost px-1.5 py-0.5 rounded text-[10px]">クリア</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <label class="block">
+                <span class="text-[10px] text-muted font-mono-num">DEC (10進)</span>
+                <input id="convDec" type="text" placeholder="255" class="mt-0.5 w-full h-8 rounded-lg px-2.5 text-xs font-mono-num border border-theme" style="background-color: var(--surface); color: var(--text);" />
+              </label>
+              <label class="block">
+                <span class="text-[10px] text-muted font-mono-num">HEX (16進)</span>
+                <input id="convHex" type="text" placeholder="FF" class="mt-0.5 w-full h-8 rounded-lg px-2.5 text-xs font-mono-num border border-theme" style="background-color: var(--surface); color: var(--text);" />
+              </label>
+              <label class="block">
+                <span class="text-[10px] text-muted font-mono-num">BIN (2進)</span>
+                <input id="convBin" type="text" placeholder="11111111" class="mt-0.5 w-full h-8 rounded-lg px-2.5 text-xs font-mono-num border border-theme" style="background-color: var(--surface); color: var(--text);" />
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="rounded-xl surface-2 border border-theme p-3">
+              <div class="text-[11px] text-muted mb-1.5">カラー変換（HEX ⇄ RGB）</div>
+              <div class="flex items-center gap-2">
+                <input id="colorPicker" type="color" value="#60a5fa" class="w-9 h-8 rounded-lg border border-theme cursor-pointer bg-transparent shrink-0" />
+                <input id="colorHex" type="text" value="#60A5FA" class="w-full h-8 rounded-lg px-2 text-xs font-mono-num border border-theme" style="background-color: var(--surface); color: var(--text);" />
+              </div>
+              <div id="colorRgbOut" class="mt-1.5 text-[11px] font-mono-num text-muted flex items-center justify-between">
+                <span>rgb(96, 165, 250)</span>
+                <button id="copyRgbBtn" type="button" class="btn-ghost px-1.5 py-0.5 rounded text-[10px]">コピー</button>
+              </div>
+            </div>
+
+            <div class="rounded-xl surface-2 border border-theme p-3">
+              <div class="text-[11px] text-muted mb-1.5">単位変換（px ⇄ rem）</div>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="block">
+                  <span class="text-[10px] text-muted font-mono-num">px</span>
+                  <input id="convPx" type="number" step="1" value="16" class="mt-0.5 w-full h-8 rounded-lg px-2 text-xs font-mono-num border border-theme" style="background-color: var(--surface); color: var(--text);" />
+                </label>
+                <label class="block">
+                  <span class="text-[10px] text-muted font-mono-num">rem (base 16)</span>
+                  <input id="convRem" type="number" step="0.125" value="1" class="mt-0.5 w-full h-8 rounded-lg px-2 text-xs font-mono-num border border-theme" style="background-color: var(--surface); color: var(--text);" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Focus Clock Overlay -->
+  <div id="focusOverlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 select-none cursor-pointer">
+    <div id="focusDate" class="text-lg sm:text-2xl text-muted font-medium mb-4">2026年12月26日（土）</div>
+    <div class="flex items-baseline gap-3 sm:gap-5">
+      <div id="focusTime" class="text-7xl sm:text-9xl lg:text-[11rem] font-bold tabular-nums tracking-tight leading-none">00:00</div>
+      <div id="focusSec" class="text-3xl sm:text-5xl text-muted font-semibold tabular-nums leading-none">00</div>
+    </div>
+    <div id="focusEpoch" class="mt-5 text-xs font-mono-num text-muted opacity-75">EPOCH 0</div>
+    <div id="focusTimerBadge" class="hidden mt-6 px-4 py-2 rounded-full surface-2 border border-theme text-sm font-medium tabular-nums"></div>
+    <div class="mt-10 text-xs text-muted">画面をクリックまたは Esc キーで戻る</div>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div id="cmdBackdrop" class="fixed inset-0 z-50 hidden items-start justify-center pt-20 sm:pt-28 px-4">
+    <div class="card w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b border-theme">
+        <i data-lucide="search" class="w-4 h-4 text-muted shrink-0"></i>
+        <input id="cmdInput" type="text" placeholder="コマンドを検索…（例: テーマ, ブックマーク, ネット監視, 予定）" class="flex-1 bg-transparent text-sm" style="color: var(--text);" />
+        <button id="cmdCloseBtn" type="button" class="kbd cursor-pointer">ESC</button>
+      </div>
+      <ul id="cmdList" class="max-h-72 overflow-y-auto p-1.5 space-y-0.5"></ul>
+      <div class="px-4 py-2 border-t border-theme text-[11px] text-muted flex items-center justify-between">
+        <span><span class="kbd">↑</span> <span class="kbd">↓</span> 選択 · <span class="kbd">Enter</span> 実行</span>
+        <span>DeskBoard CLI</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar Event Modal -->
+  <div id="eventModalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center px-4">
+    <div class="card w-full max-w-md rounded-2xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-theme">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="calendar-plus" class="w-4 h-4 accent-text shrink-0"></i>
+          <h3 id="eventModalTitle" class="text-sm font-semibold truncate">2026年12月26日（土）の予定</h3>
+        </div>
+        <button id="eventModalCloseBtn" type="button" class="kbd cursor-pointer">ESC</button>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <form id="eventForm" class="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
+          <input
+            id="eventTimeInput"
+            type="text"
+            inputmode="numeric"
+            maxlength="5"
+            placeholder="開始"
+            title="開始時刻（例: 09:30, 930, 18 / 空欄で終日）"
+            class="h-9 w-16 shrink-0 rounded-xl surface-2 border border-theme px-1.5 text-xs font-mono-num text-center placeholder:opacity-50"
+            style="color: var(--text);"
+          />
+          <span class="text-xs text-muted shrink-0">〜</span>
+          <input
+            id="eventEndTimeInput"
+            type="text"
+            inputmode="numeric"
+            maxlength="5"
+            placeholder="終了"
+            title="終了時刻（例: 10:30, 1030, 19 / 任意）"
+            class="h-9 w-16 shrink-0 rounded-xl surface-2 border border-theme px-1.5 text-xs font-mono-num text-center placeholder:opacity-50"
+            style="color: var(--text);"
+          />
+          <input
+            id="eventTitleInput"
+            type="text"
+            maxlength="80"
+            placeholder="予定を入力して Enter..."
+            class="flex-1 min-w-[140px] h-9 rounded-xl surface-2 border border-theme px-3 text-sm placeholder:opacity-50"
+            style="color: var(--text);"
+          />
+          <button type="submit" class="accent-bg h-9 px-3 rounded-xl text-xs font-semibold shrink-0 hover:opacity-90 transition-opacity">追加</button>
+        </form>
+
+        <ul id="eventList" class="max-h-56 overflow-y-auto space-y-1.5 pr-0.5"></ul>
+        <div id="eventEmptyState" class="py-6 text-center text-xs text-muted">この日の予定はまだありません</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl text-xs font-medium shadow-lg pointer-events-none opacity-0 transition-opacity duration-200 surface-2 border border-theme" style="color: var(--text);"></div>
+
+  <script>
+    const STORAGE_KEY = 'deskboard_state_v2';
+    const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+    const THEMES = [
+      { id: 'dark', label: 'ダーク', icon: 'moon' },
+      { id: 'light', label: 'ライト', icon: 'sun' },
+      { id: 'amber', label: 'アンバー', icon: 'flame' },
+      { id: 'cyber', label: 'サイバー', icon: 'zap' },
+      { id: 'terminal', label: 'ターミナル', icon: 'terminal' }
+    ];
+
+    const defaultState = {
+      theme: 'dark',
+      use24h: true,
+      showSeconds: true,
+      muted: false,
+      calViewMode: 'calendar', // 'calendar' | 'agenda'
+      activeMemoTab: 0,
+      activeDeckTab: 'tasks',
+      memos: [
+        { text: '', updatedAt: null },
+        { text: '', updatedAt: null },
+        { text: '', updatedAt: null },
+        { text: '', updatedAt: null }
+      ],
+      tasks: [
+        { id: 'welcome-1', text: 'Ctrl+K / ⌘K でコマンドパレットを開いてみる', done: false },
+        { id: 'welcome-2', text: 'ブックマークやネット監視タブを試す', done: false }
+      ],
+      bookmarks: [
+        { id: 'bm-1', title: 'GitHub', url: 'https://github.com' },
+        { id: 'bm-2', title: 'MDN Web Docs', url: 'https://developer.mozilla.org' }
+      ],
+      netTarget: 'https://www.google.com/generate_204',
+      events: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('deskboard_state_v1');
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          calViewMode: parsed.calViewMode === 'agenda' ? 'agenda' : 'calendar',
+          memos: Array.isArray(parsed.memos) && parsed.memos.length === 4
+            ? parsed.memos
+            : structuredClone(defaultState.memos),
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+          bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : structuredClone(defaultState.bookmarks),
+          netTarget: typeof parsed.netTarget === 'string' && parsed.netTarget ? parsed.netTarget : defaultState.netTarget,
+          events: parsed.events && typeof parsed.events === 'object' && !Array.isArray(parsed.events) ? parsed.events : {}
+        };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const label = document.getElementById('autoSaveLabel');
+        if (label) {
+          label.textContent = '保存済み';
+          clearTimeout(saveLabelTimer);
+          saveLabelTimer = setTimeout(() => { label.textContent = '自動保存'; }, 1200);
+        }
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let saveLabelTimer = null;
+    let toastTimer = null;
+    let clearConfirmTimer = null;
+    let clearPending = false;
+    const appStartTime = Date.now();
+
+    // Calendar view state
+    const nowInit = new Date();
+    let calYear = nowInit.getFullYear();
+    let calMonth = nowInit.getMonth();
+
+    // Timer state
+    let timerPresetMin = 25;
+    let timerModeLabel = '集中';
+    let timerTotalSec = 25 * 60;
+    let timerRemainingSec = 25 * 60;
+    let timerRunning = false;
+    let timerInterval = null;
+
+    // Audio context
+    let audioCtx = null;
+    let ambientNode = null;
+    let ambientGain = null;
+    let ambientOn = false;
+
+    // FPS telemetry
+    let fpsHistory = new Array(40).fill(60);
+    let currentFps = 60;
+    let frameCount = 0;
+    let lastFpsTime = performance.now();
+    let batteryInfo = { level: null, charging: false };
+
+    // Net monitor state
+    let netHistory = [];
+    let netFailCount = 0;
+    let netRunning = false;
+    let netTimer = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playChime() {
+      if (state.muted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.7);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.75);
+      });
+    }
+
+    function toggleAmbient() {
+      const btn = document.getElementById('ambientBtn');
+      if (!ambientOn) {
+        const ctx = getAudioCtx();
+        if (!ctx) {
+          showToast('このブラウザは音声再生に対応していません');
+          return;
+        }
+        const bufferSize = 2 * ctx.sampleRate;
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+          output[i] *= 3.2;
+        }
+        ambientNode = ctx.createBufferSource();
+        ambientNode.buffer = noiseBuffer;
+        ambientNode.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 600;
+
+        ambientGain = ctx.createGain();
+        ambientGain.gain.setValueAtTime(0.001, ctx.currentTime);
+        ambientGain.gain.exponentialRampToValueAtTime(0.09, ctx.currentTime + 0.6);
+
+        ambientNode.connect(filter);
+        filter.connect(ambientGain);
+        ambientGain.connect(ctx.destination);
+        ambientNode.start();
+
+        ambientOn = true;
+        btn.classList.add('btn-active');
+        btn.classList.remove('btn-ghost');
+        showToast('環境音（集中ノイズ）ON');
+      } else {
+        if (ambientGain && audioCtx) {
+          ambientGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+        }
+        if (ambientNode) {
+          const old = ambientNode;
+          setTimeout(() => { try { old.stop(); } catch (e) {} }, 250);
+          ambientNode = null;
+        }
+        ambientOn = false;
+        btn.classList.remove('btn-active');
+        btn.classList.add('btn-ghost');
+        showToast('環境音 OFF');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2000);
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function formatRelativeTime(iso) {
+      if (!iso) return '未編集';
+      const d = new Date(iso);
+      return `最終更新: ${d.getMonth() + 1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    function getISOWeek(date) {
+      const tmp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = tmp.getUTCDay() || 7;
+      tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+      return Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function formatTZTime(date, tz) {
+      try {
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone: tz,
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(date);
+      } catch (e) {
+        return '--:--';
+      }
+    }
+
+    function applyTheme() {
+      const t = THEMES.find(x => x.id === state.theme) || THEMES[0];
+      document.documentElement.setAttribute('data-theme', t.id);
+      document.getElementById('themeLabel').textContent = t.label;
+      const iconEl = document.getElementById('themeIcon');
+      iconEl.setAttribute('data-lucide', t.icon);
+      if (window.lucide) lucide.createIcons();
+      drawFpsChart();
+      drawNetChart();
+    }
+
+    function setTheme(themeId) {
+      state.theme = themeId;
+      saveState();
+      applyTheme();
+      const t = THEMES.find(x => x.id === themeId);
+      if (t) showToast(`テーマ: ${t.label}`);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      let h = now.getHours();
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const displayH = state.use24h ? h : (h % 12 || 12);
+
+      const dateText = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日（${WEEKDAYS[now.getDay()]}）`;
+      const timeHtml = `${pad2(displayH)}<span class="colon-blink">:</span>${pad2(m)}`;
+
+      document.getElementById('dateDisplay').textContent = dateText;
+      document.getElementById('isoWeekBadge').textContent = `W${pad2(getISOWeek(now))}`;
+      document.getElementById('clockMain').innerHTML = timeHtml;
+
+      const secEl = document.getElementById('clockSec');
+      secEl.textContent = pad2(s);
+      secEl.classList.toggle('hidden', !state.showSeconds);
+
+      const ampmEl = document.getElementById('clockAmPm');
+      ampmEl.textContent = ampm;
+      ampmEl.classList.toggle('hidden', state.use24h);
+
+      const epoch = Math.floor(now.getTime() / 1000);
+      document.getElementById('wcUtc').textContent = formatTZTime(now, 'UTC');
+      document.getElementById('wcLon').textContent = formatTZTime(now, 'Europe/London');
+      document.getElementById('wcNyc').textContent = formatTZTime(now, 'America/New_York');
+      document.getElementById('epochDisplay').textContent = String(epoch);
+
+      const secsInDay = h * 3600 + m * 60 + s;
+      const pct = Math.min(100, Math.max(0, (secsInDay / 86400) * 100));
+      document.getElementById('dayProgressBar').style.width = `${pct.toFixed(1)}%`;
+      document.getElementById('dayProgressText').textContent = `${Math.floor(pct)}%`;
+
+      document.getElementById('focusDate').textContent = dateText;
+      document.getElementById('focusTime').innerHTML = timeHtml;
+      document.getElementById('focusEpoch').textContent = `EPOCH ${epoch}`;
+      const focusSec = document.getElementById('focusSec');
+      focusSec.textContent = pad2(s);
+      focusSec.classList.toggle('hidden', !state.showSeconds);
+
+      const b24 = document.getElementById('toggle24Btn');
+      b24.textContent = state.use24h ? '24h' : '12h';
+      b24.classList.toggle('btn-active', !state.use24h);
+
+      const bSec = document.getElementById('toggleSecBtn');
+      bSec.classList.toggle('btn-active', state.showSeconds);
+
+      const upSec = Math.floor((Date.now() - appStartTime) / 1000);
+      const upEl = document.getElementById('sysUptime');
+      if (upEl) upEl.textContent = `稼働 ${pad2(Math.floor(upSec / 60))}:${pad2(upSec % 60)}`;
+
+      if (s === 0) {
+        renderTodayAgenda();
+      }
+    }
+
+    // Timer
+    function formatTimer(sec) {
+      return `${pad2(Math.floor(sec / 60))}:${pad2(sec % 60)}`;
+    }
+
+    function updateTimerUI() {
+      const text = formatTimer(timerRemainingSec);
+      document.getElementById('timerDisplay').textContent = text;
+      document.getElementById('timerModeLabel').textContent = timerRunning ? `${timerModeLabel}中` : timerModeLabel;
+
+      const pct = timerTotalSec > 0 ? (timerRemainingSec / timerTotalSec) * 100 : 0;
+      document.getElementById('timerProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('timerStartLabel').textContent = timerRunning ? '一時停止' : '開始';
+      document.getElementById('timerStartIcon').setAttribute('data-lucide', timerRunning ? 'pause' : 'play');
+      document.getElementById('muteIcon').setAttribute('data-lucide', state.muted ? 'volume-x' : 'volume-2');
+
+      const badge = document.getElementById('focusTimerBadge');
+      if (timerRunning || timerRemainingSec !== timerTotalSec) {
+        badge.textContent = `${timerModeLabel}: ${text}`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function stopTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      timerRunning = false;
+    }
+
+    function toggleTimer() {
+      if (timerRunning) { stopTimer(); updateTimerUI(); return; }
+      if (timerRemainingSec <= 0) timerRemainingSec = timerTotalSec;
+      getAudioCtx();
+      timerRunning = true;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (timerRemainingSec > 0) { timerRemainingSec -= 1; updateTimerUI(); }
+        if (timerRemainingSec <= 0) {
+          stopTimer(); playChime();
+          showToast(`${timerModeLabel}が終了しました`);
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function setTimerPreset(minutes, label) {
+      stopTimer();
+      timerPresetMin = minutes;
+      timerModeLabel = label;
+      timerTotalSec = minutes * 60;
+      timerRemainingSec = timerTotalSec;
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const active = Number(btn.dataset.preset) === minutes;
+        btn.classList.toggle('btn-active', active);
+        btn.classList.toggle('btn-ghost', !active);
+      });
+      updateTimerUI();
+    }
+
+    function adjustTimer(deltaMin) {
+      const next = Math.max(60, Math.min(180 * 60, timerRemainingSec + deltaMin * 60));
+      timerRemainingSec = next;
+      if (!timerRunning) timerTotalSec = next;
+      updateTimerUI();
+    }
+
+    // Calendar & Events + Today's Agenda (closest first)
+    let selectedEventDate = null;
+
+    function getDateKey(y, m, d) {
+      return `${y}-${pad2(m + 1)}-${pad2(d)}`;
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      return getDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function parseTimeMinutes(timeStr) {
+      if (!timeStr || !/^\d{2}:\d{2}$/.test(timeStr)) return null;
+      const [hh, mm] = timeStr.split(':').map(Number);
+      return hh * 60 + mm;
+    }
+
+    function formatEventTimeLabel(ev) {
+      if (!ev.time) return '終日';
+      return ev.endTime ? `${ev.time}〜${ev.endTime}` : ev.time;
+    }
+
+    function getDateKeyOffset(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return getDateKey(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    function getAgendaItemsWithRollover() {
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const todayKey = getTodayKey();
+      const todayRaw = (state.events[todayKey] || []).slice();
+
+      const allDayToday = [];
+      const upcomingToday = [];
+      const pastToday = [];
+
+      todayRaw.forEach(ev => {
+        const startMin = parseTimeMinutes(ev.time);
+        const endMin = parseTimeMinutes(ev.endTime);
+        const cutoffMin = endMin !== null ? endMin : startMin;
+        if (startMin === null) {
+          allDayToday.push({ ...ev, dayOffset: 0, dayLabel: '今日', isAllDay: true, isPast: false, isActive: false, evMin: null });
+        } else if (cutoffMin >= nowMin) {
+          const isActive = endMin !== null && startMin <= nowMin && nowMin < endMin;
+          upcomingToday.push({ ...ev, dayOffset: 0, dayLabel: '今日', isAllDay: false, isPast: false, isActive, evMin: startMin });
+        } else {
+          pastToday.push({ ...ev, dayOffset: 0, dayLabel: '今日', isAllDay: false, isPast: true, isActive: false, evMin: startMin });
+        }
+      });
+
+      upcomingToday.sort((a, b) => a.evMin - b.evMin);
+      pastToday.sort((a, b) => b.evMin - a.evMin);
+
+      // 今日の時刻あり予定が全部終わったら、翌日以降（最大14日先まで）の予定を順に表示
+      const futureDays = [];
+      if (upcomingToday.length === 0) {
+        for (let offset = 1; offset <= 14; offset++) {
+          const k = getDateKeyOffset(offset);
+          const list = (state.events[k] || []).slice();
+          if (list.length === 0) continue;
+          const d = new Date();
+          d.setDate(d.getDate() + offset);
+          const label = offset === 1 ? '明日' : `${d.getMonth() + 1}/${d.getDate()}`;
+          list.sort((a, b) => {
+            const ta = parseTimeMinutes(a.time);
+            const tb = parseTimeMinutes(b.time);
+            if (ta === null && tb === null) return a.title.localeCompare(b.title);
+            if (ta === null) return -1;
+            if (tb === null) return 1;
+            return ta - tb;
+          });
+          list.forEach(ev => {
+            futureDays.push({
+              ...ev,
+              dayOffset: offset,
+              dayLabel: label,
+              isAllDay: parseTimeMinutes(ev.time) === null,
+              isPast: false,
+              evMin: parseTimeMinutes(ev.time)
+            });
+          });
+        }
+      }
+
+      return {
+        todayCount: todayRaw.length,
+        hasRemainingTimedToday: upcomingToday.length > 0,
+        items: [
+          ...allDayToday,
+          ...upcomingToday,
+          ...futureDays,
+          ...pastToday
+        ]
+      };
+    }
+
+    function setCalendarViewMode(mode) {
+      state.calViewMode = mode === 'agenda' ? 'agenda' : 'calendar';
+      saveState();
+
+      const calBtn = document.getElementById('calModeCalendarBtn');
+      const agBtn = document.getElementById('calModeAgendaBtn');
+      calBtn.className = `px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer ${state.calViewMode === 'calendar' ? 'btn-active' : 'btn-ghost'}`;
+      agBtn.className = `px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer ${state.calViewMode === 'agenda' ? 'btn-active' : 'btn-ghost'}`;
+
+      document.getElementById('calCalendarView').classList.toggle('hidden', state.calViewMode !== 'calendar');
+      document.getElementById('calAgendaView').classList.toggle('hidden', state.calViewMode !== 'agenda');
+
+      renderTodayAgenda();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderTodayAgenda() {
+      const { todayCount, hasRemainingTimedToday, items } = getAgendaItemsWithRollover();
+      const badge = document.getElementById('todayEventCountBadge');
+      if (badge) badge.textContent = `今日 ${todayCount}件`;
+
+      const subtitle = document.getElementById('agendaSubtitle');
+      if (subtitle) {
+        subtitle.textContent = hasRemainingTimedToday
+          ? '今日の予定（終日＋近い順）'
+          : '今日の時刻予定は終了 → 次の日の予定を表示中';
+      }
+
+      const compact = document.getElementById('calTodayCompactList');
+      if (compact) {
+        compact.innerHTML = '';
+        if (items.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'text-[11px] text-muted py-0.5';
+          li.textContent = '表示できる予定はありません';
+          compact.appendChild(li);
+        } else {
+          items.slice(0, 3).forEach(ev => {
+            const li = document.createElement('li');
+            li.className = 'flex items-center gap-2 text-[11px] px-2 py-1 rounded-lg surface-2 border border-theme cursor-pointer hover:opacity-90';
+            const dayTag = document.createElement('span');
+            dayTag.className = 'text-[10px] px-1 rounded surface-2 border border-theme text-muted shrink-0';
+            dayTag.textContent = ev.dayLabel;
+            const t = document.createElement('span');
+            t.className = `font-mono-num shrink-0 ${ev.isPast ? 'text-muted line-through' : 'accent-text font-semibold'}`;
+            t.textContent = formatEventTimeLabel(ev);
+            const title = document.createElement('span');
+            title.className = `truncate flex-1 ${ev.isPast ? 'text-muted line-through' : ''}`;
+            title.textContent = ev.title;
+            li.appendChild(dayTag);
+            li.appendChild(t);
+            li.appendChild(title);
+            li.addEventListener('click', () => {
+              const d = new Date();
+              d.setDate(d.getDate() + (ev.dayOffset || 0));
+              openEventModal(d.getFullYear(), d.getMonth(), d.getDate());
+            });
+            compact.appendChild(li);
+          });
+        }
+      }
+
+      const list = document.getElementById('agendaList');
+      const empty = document.getElementById('agendaEmpty');
+      if (list && empty) {
+        list.innerHTML = '';
+        if (items.length === 0) {
+          list.classList.add('hidden');
+          empty.classList.remove('hidden');
+        } else {
+          list.classList.remove('hidden');
+          empty.classList.add('hidden');
+          items.forEach(ev => {
+            const li = document.createElement('li');
+            li.className = 'flex items-center gap-2 px-3 py-2 rounded-xl surface-2 border border-theme cursor-pointer';
+            const dayTag = document.createElement('span');
+            dayTag.className = 'text-[10px] px-1.5 py-0.5 rounded surface-2 border border-theme text-muted shrink-0';
+            dayTag.textContent = ev.dayLabel;
+            const t = document.createElement('span');
+            t.className = `text-xs font-mono-num shrink-0 ${ev.isPast ? 'text-muted' : 'accent-text font-semibold'}`;
+            t.textContent = formatEventTimeLabel(ev);
+            const title = document.createElement('span');
+            title.className = `text-sm flex-1 truncate ${ev.isPast ? 'line-through text-muted' : ''}`;
+            title.textContent = ev.title;
+            const tag = document.createElement('span');
+            tag.className = 'text-[10px] text-muted shrink-0';
+            if (ev.isAllDay && ev.dayOffset === 0) tag.textContent = '終日';
+            else if (ev.dayOffset > 0) tag.textContent = '次日以降';
+            else if (ev.isPast) tag.textContent = '終了';
+            else if (ev.isActive) tag.textContent = '進行中';
+            else tag.textContent = 'これから';
+            li.appendChild(dayTag);
+            li.appendChild(t);
+            li.appendChild(title);
+            li.appendChild(tag);
+            li.addEventListener('click', () => {
+              const d = new Date();
+              d.setDate(d.getDate() + (ev.dayOffset || 0));
+              openEventModal(d.getFullYear(), d.getMonth(), d.getDate());
+            });
+            list.appendChild(li);
+          });
+        }
+      }
+    }
+
+    function openEventModal(y, m, d) {
+      selectedEventDate = getDateKey(y, m, d);
+      const dow = WEEKDAYS[new Date(y, m, d).getDay()];
+      document.getElementById('eventModalTitle').textContent = `${y}年${m + 1}月${d}日（${dow}）の予定`;
+      document.getElementById('eventTimeInput').value = '';
+      document.getElementById('eventEndTimeInput').value = '';
+      document.getElementById('eventTitleInput').value = '';
+      renderEventList();
+
+      const bd = document.getElementById('eventModalBackdrop');
+      bd.classList.remove('hidden');
+      bd.classList.add('flex');
+      setTimeout(() => document.getElementById('eventTitleInput').focus(), 20);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeEventModal() {
+      const bd = document.getElementById('eventModalBackdrop');
+      bd.classList.add('hidden');
+      bd.classList.remove('flex');
+    }
+
+    function renderEventList() {
+      const list = document.getElementById('eventList');
+      const empty = document.getElementById('eventEmptyState');
+      list.innerHTML = '';
+
+      const items = (state.events[selectedEventDate] || []).slice().sort((a, b) => {
+        if (!a.time && !b.time) return 0;
+        if (!a.time) return 1;
+        if (!b.time) return -1;
+        return a.time.localeCompare(b.time);
+      });
+
+      if (items.length === 0) {
+        list.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      list.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      items.forEach(ev => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center gap-2.5 px-3 py-2 rounded-xl surface-2 border border-theme';
+
+        if (ev.time) {
+          const tSpan = document.createElement('span');
+          tSpan.textContent = ev.endTime ? `${ev.time}〜${ev.endTime}` : ev.time;
+          tSpan.className = 'text-xs font-mono-num accent-text font-semibold shrink-0';
+          li.appendChild(tSpan);
+        }
+
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = ev.title;
+        titleSpan.className = 'flex-1 text-sm break-words';
+        li.appendChild(titleSpan);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-ghost w-7 h-7 rounded-lg flex items-center justify-center shrink-0 hover:text-red-400';
+        delBtn.setAttribute('aria-label', '予定を削除');
+        delBtn.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
+        delBtn.addEventListener('click', () => {
+          const next = (state.events[selectedEventDate] || []).filter(item => item.id !== ev.id);
+          if (next.length === 0) delete state.events[selectedEventDate];
+          else state.events[selectedEventDate] = next;
+          saveState();
+          renderEventList();
+          renderCalendar();
+          renderTodayAgenda();
+        });
+        li.appendChild(delBtn);
+        list.appendChild(li);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCalendar() {
+      document.getElementById('calTitleBtn').textContent = `${calYear}年 ${calMonth + 1}月`;
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const today = new Date();
+      const isThisMonth = today.getFullYear() === calYear && today.getMonth() === calMonth;
+
+      for (let i = 0; i < firstDay; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'calendar-cell';
+        grid.appendChild(blank);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        const dow = (firstDay + d - 1) % 7;
+        const isToday = isThisMonth && d === today.getDate();
+        const key = getDateKey(calYear, calMonth, d);
+        const dayEvents = state.events[key] || [];
+
+        cell.className = 'relative w-9 h-9 sm:w-10 sm:h-10 flex flex-col items-center justify-center rounded-xl font-medium mx-auto transition-colors cursor-pointer';
+        if (isToday) {
+          cell.classList.add('accent-bg', 'font-bold');
+        } else {
+          cell.classList.add('hover:bg-white/10');
+          if (dow === 0) cell.classList.add('text-red-400');
+          else if (dow === 6) cell.classList.add('text-blue-400');
+        }
+
+        const num = document.createElement('span');
+        num.textContent = String(d);
+        num.className = 'leading-none';
+        cell.appendChild(num);
+
+        if (dayEvents.length > 0) {
+          const dots = document.createElement('div');
+          dots.className = 'flex items-center gap-0.5 mt-0.5';
+          const count = Math.min(3, dayEvents.length);
+          for (let j = 0; j < count; j++) {
+            const dot = document.createElement('span');
+            dot.className = 'w-1 h-1 rounded-full';
+            dot.style.backgroundColor = isToday ? 'var(--accent-text)' : 'var(--accent)';
+            dots.appendChild(dot);
+          }
+          cell.appendChild(dots);
+          cell.title = `${calMonth + 1}/${d}: ${dayEvents.length}件の予定（クリックで編集）`;
+        } else {
+          cell.title = `${calMonth + 1}/${d}: クリックで予定を追加`;
+        }
+
+        cell.addEventListener('click', () => openEventModal(calYear, calMonth, d));
+        grid.appendChild(cell);
+      }
+
+      renderTodayAgenda();
+    }
+
+    // Memos
+    function renderMemo() {
+      const idx = Math.min(3, Math.max(0, Number(state.activeMemoTab) || 0));
+      state.activeMemoTab = idx;
+      const memo = state.memos[idx] || { text: '', updatedAt: null };
+      const input = document.getElementById('memoInput');
+      input.value = memo.text;
+      document.getElementById('memoCharCount').textContent = `${memo.text.length} 文字`;
+      document.getElementById('memoUpdated').textContent = formatRelativeTime(memo.updatedAt);
+
+      const toolsBar = document.getElementById('memoToolsBar');
+      if (toolsBar) toolsBar.classList.toggle('hidden', idx !== 3);
+
+      document.querySelectorAll('.memo-tab').forEach(btn => {
+        const active = Number(btn.dataset.memoTab) === idx;
+        btn.classList.toggle('btn-active', active);
+        btn.classList.toggle('btn-ghost', !active);
+      });
+      resetClearButton();
+      syncMemoAutoExpand();
+    }
+
+    function resetClearButton() {
+      clearPending = false;
+      clearTimeout(clearConfirmTimer);
+      document.getElementById('clearMemoLabel').textContent = '消去';
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+      }
+      return legacyCopy(text);
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return Promise.resolve();
+    }
+
+    // Deck Tabs
+    function setDeckTab(tab) {
+      state.activeDeckTab = tab;
+      saveState();
+
+      document.querySelectorAll('.deck-tab').forEach(btn => {
+        const active = btn.dataset.deckTab === tab;
+        btn.classList.toggle('btn-active', active);
+        btn.classList.toggle('btn-ghost', !active);
+      });
+
+      document.getElementById('panelTasks').classList.toggle('hidden', tab !== 'tasks');
+      document.getElementById('panelBookmarks').classList.toggle('hidden', tab !== 'bookmarks');
+      document.getElementById('panelNet').classList.toggle('hidden', tab !== 'net');
+      document.getElementById('panelSys').classList.toggle('hidden', tab !== 'sys');
+      document.getElementById('panelTools').classList.toggle('hidden', tab !== 'tools');
+
+      const doneCount = state.tasks.filter(t => t.done).length;
+      document.getElementById('clearDoneBtn').classList.toggle('hidden', tab !== 'tasks' || doneCount === 0);
+
+      if (tab === 'sys') {
+        updateTelemetry();
+        drawFpsChart();
+      } else if (tab === 'net') {
+        updateNetStats();
+        drawNetChart();
+      }
+    }
+
+    // Tasks
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      const empty = document.getElementById('taskEmptyState');
+      const clearDoneBtn = document.getElementById('clearDoneBtn');
+      list.innerHTML = '';
+
+      const total = state.tasks.length;
+      const doneCount = state.tasks.filter(t => t.done).length;
+      document.getElementById('taskCountBadge').textContent = `${doneCount}/${total}`;
+      clearDoneBtn.classList.toggle('hidden', state.activeDeckTab !== 'tasks' || doneCount === 0);
+
+      if (total === 0) {
+        list.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      list.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      state.tasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center gap-2.5 px-3 py-2 rounded-xl surface-2 border border-theme group';
+
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors';
+        checkBtn.style.borderColor = task.done ? 'var(--accent)' : 'var(--text-muted)';
+        if (task.done) {
+          checkBtn.style.backgroundColor = 'var(--accent)';
+          checkBtn.style.color = 'var(--accent-text)';
+          checkBtn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i>';
+        }
+        checkBtn.addEventListener('click', () => { task.done = !task.done; saveState(); renderTasks(); });
+
+        const span = document.createElement('span');
+        span.textContent = task.text;
+        span.className = `flex-1 text-sm leading-snug break-words cursor-pointer ${task.done ? 'line-through text-muted' : ''}`;
+        span.addEventListener('click', () => { task.done = !task.done; saveState(); renderTasks(); });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-ghost w-7 h-7 rounded-lg flex items-center justify-center shrink-0 opacity-70 sm:opacity-40 group-hover:opacity-100 hover:text-red-400';
+        delBtn.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
+        delBtn.addEventListener('click', () => { state.tasks = state.tasks.filter(t => t.id !== task.id); saveState(); renderTasks(); });
+
+        li.appendChild(checkBtn);
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        list.appendChild(li);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Bookmarks
+    function normalizeUrl(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return 'https://' + trimmed;
+    }
+
+    function renderBookmarks() {
+      const list = document.getElementById('bookmarkList');
+      const empty = document.getElementById('bookmarkEmptyState');
+      const badge = document.getElementById('bookmarkCountBadge');
+      list.innerHTML = '';
+      badge.textContent = String(state.bookmarks.length);
+
+      if (state.bookmarks.length === 0) {
+        list.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      list.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      state.bookmarks.forEach(bm => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl surface-2 border border-theme group';
+
+        const a = document.createElement('a');
+        a.href = bm.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'min-w-0 flex-1 flex flex-col hover:opacity-85';
+
+        const title = document.createElement('span');
+        title.className = 'text-xs font-semibold truncate';
+        title.textContent = bm.title || bm.url;
+
+        const url = document.createElement('span');
+        url.className = 'text-[10px] font-mono-num text-muted truncate';
+        url.textContent = bm.url;
+
+        a.appendChild(title);
+        a.appendChild(url);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-0.5 shrink-0';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.title = 'URLをコピー';
+        copyBtn.className = 'btn-ghost w-7 h-7 rounded-lg flex items-center justify-center';
+        copyBtn.innerHTML = '<i data-lucide="copy" class="w-3.5 h-3.5"></i>';
+        copyBtn.addEventListener('click', () => copyTextFallback(bm.url).then(() => showToast('URLをコピーしました')));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = '削除';
+        delBtn.className = 'btn-ghost w-7 h-7 rounded-lg flex items-center justify-center hover:text-red-400';
+        delBtn.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
+        delBtn.addEventListener('click', () => {
+          state.bookmarks = state.bookmarks.filter(x => x.id !== bm.id);
+          saveState();
+          renderBookmarks();
+        });
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(delBtn);
+        li.appendChild(a);
+        li.appendChild(actions);
+        list.appendChild(li);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Net Monitor
+    async function measureLatencyOnce() {
+      const input = document.getElementById('netTargetInput');
+      const target = normalizeUrl(input ? input.value : state.netTarget) || defaultState.netTarget;
+      state.netTarget = target;
+      saveState();
+
+      const sep = target.includes('?') ? '&' : '?';
+      const url = `${target}${sep}_ts=${Date.now()}`;
+      const start = performance.now();
+      const statusEl = document.getElementById('netStatusText');
+      if (statusEl) statusEl.textContent = '計測中...';
+
+      try {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 5000);
+        await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+        clearTimeout(tid);
+        const rtt = Math.round(performance.now() - start);
+        netHistory.push({ rtt, ok: true, time: Date.now() });
+        if (netHistory.length > 50) netHistory.shift();
+        if (statusEl) statusEl.textContent = `OK · ${rtt} ms`;
+      } catch (e) {
+        netFailCount += 1;
+        netHistory.push({ rtt: null, ok: false, time: Date.now() });
+        if (netHistory.length > 50) netHistory.shift();
+        if (statusEl) statusEl.textContent = 'タイムアウト / エラー';
+      }
+
+      updateNetStats();
+      drawNetChart();
+    }
+
+    function updateNetStats() {
+      const okVals = netHistory.filter(x => x.ok && typeof x.rtt === 'number').map(x => x.rtt);
+      const latestEl = document.getElementById('netLatest');
+      const avgMinEl = document.getElementById('netAvgMin');
+      const maxFailEl = document.getElementById('netMaxFail');
+      const metaEl = document.getElementById('netMeta');
+      const badge = document.getElementById('netBadge');
+
+      const online = navigator.onLine;
+      if (badge) badge.style.backgroundColor = online ? 'var(--success)' : 'var(--danger)';
+
+      if (okVals.length > 0) {
+        const last = okVals[okVals.length - 1];
+        const avg = Math.round(okVals.reduce((a, b) => a + b, 0) / okVals.length);
+        const min = Math.min(...okVals);
+        const max = Math.max(...okVals);
+        if (latestEl) latestEl.textContent = `${last} ms`;
+        if (avgMinEl) avgMinEl.textContent = `${avg} / ${min}`;
+        if (maxFailEl) maxFailEl.textContent = `${max} / ${netFailCount}`;
+      } else {
+        if (latestEl) latestEl.textContent = '— ms';
+        if (avgMinEl) avgMinEl.textContent = '— / —';
+        if (maxFailEl) maxFailEl.textContent = `— / ${netFailCount}`;
+      }
+
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (metaEl) {
+        if (!online) metaEl.textContent = 'OFFLINE';
+        else if (conn && conn.effectiveType) metaEl.textContent = `${conn.effectiveType.toUpperCase()} ${conn.rtt ? conn.rtt + 'ms' : ''}`;
+        else metaEl.textContent = 'ONLINE';
+      }
+    }
+
+    function drawNetChart() {
+      const canvas = document.getElementById('netCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const style = getComputedStyle(document.documentElement);
+      const accent = style.getPropertyValue('--accent').trim() || '#60a5fa';
+      const danger = style.getPropertyValue('--danger').trim() || '#f87171';
+      const border = style.getPropertyValue('--border').trim() || '#2a2f3d';
+
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      if (netHistory.length === 0) return;
+      const okVals = netHistory.filter(x => x.ok).map(x => x.rtt);
+      const maxVal = Math.max(100, ...(okVals.length ? okVals : [100]));
+      const step = w / Math.max(1, netHistory.length - 1);
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let started = false;
+      netHistory.forEach((pt, i) => {
+        const x = i * step;
+        if (!pt.ok) {
+          started = false;
+          ctx.fillStyle = danger;
+          ctx.fillRect(x - 2, h - 6, 4, 4);
+          return;
+        }
+        const y = h - (Math.min(maxVal, pt.rtt) / maxVal) * (h - 10) - 5;
+        if (!started) { ctx.moveTo(x, y); started = true; }
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function toggleNetMonitor() {
+      const btn = document.getElementById('netToggleBtn');
+      const label = document.getElementById('netToggleLabel');
+      const icon = document.getElementById('netToggleIcon');
+      if (!netRunning) {
+        netRunning = true;
+        label.textContent = '停止';
+        icon.setAttribute('data-lucide', 'square');
+        measureLatencyOnce();
+        netTimer = setInterval(measureLatencyOnce, 2500);
+        showToast('ネット監視を開始しました');
+      } else {
+        netRunning = false;
+        if (netTimer) { clearInterval(netTimer); netTimer = null; }
+        label.textContent = '監視開始';
+        icon.setAttribute('data-lucide', 'play');
+        document.getElementById('netStatusText').textContent = '停止中';
+        showToast('ネット監視を停止しました');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Telemetry
+    function initBattery() {
+      if (navigator.getBattery) {
+        navigator.getBattery().then(bat => {
+          const sync = () => {
+            batteryInfo.level = Math.round(bat.level * 100);
+            batteryInfo.charging = bat.charging;
+            updateTelemetry();
+          };
+          sync();
+          bat.addEventListener('levelchange', sync);
+          bat.addEventListener('chargingchange', sync);
+        }).catch(() => {});
+      }
+    }
+
+    function updateTelemetry() {
+      const dpr = window.devicePixelRatio || 1;
+      const scrW = window.screen ? window.screen.width : 0;
+      const scrH = window.screen ? window.screen.height : 0;
+      document.getElementById('sysScreen').textContent = `${scrW}×${scrH} @${dpr.toFixed(1)}x`;
+      document.getElementById('sysViewport').textContent = `VP ${window.innerWidth}×${window.innerHeight}`;
+      document.getElementById('sysColorDepth').textContent = `${window.screen ? window.screen.colorDepth : 24}-bit`;
+
+      const cores = navigator.hardwareConcurrency || null;
+      document.getElementById('sysCpu').textContent = cores ? `${cores} Cores` : '非公開';
+      document.getElementById('sysRam').textContent = navigator.deviceMemory ? `RAM ${navigator.deviceMemory} GB+` : 'RAM 非公開';
+
+      if (batteryInfo.level !== null) {
+        const bText = `${batteryInfo.level}%${batteryInfo.charging ? ' ⚡' : ''}`;
+        document.getElementById('sysBattery').textContent = bText;
+        document.getElementById('sysBatteryState').textContent = batteryInfo.charging ? '充電中' : 'バッテリー駆動';
+        document.getElementById('miniBattery').textContent = `BAT ${bText}`;
+      } else {
+        document.getElementById('sysBattery').textContent = 'AC / N/A';
+        document.getElementById('sysBatteryState').textContent = 'Battery API非対応';
+        document.getElementById('miniBattery').textContent = 'BAT N/A';
+      }
+
+      const online = navigator.onLine;
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      document.getElementById('sysNet').textContent = online ? 'ONLINE' : 'OFFLINE';
+      document.getElementById('miniNet').textContent = online ? 'ONLINE' : 'OFFLINE';
+      if (conn) {
+        const parts = [];
+        if (conn.effectiveType) parts.push(conn.effectiveType.toUpperCase());
+        if (typeof conn.downlink === 'number') parts.push(`${conn.downlink} Mbps`);
+        if (typeof conn.rtt === 'number') parts.push(`${conn.rtt}ms`);
+        document.getElementById('sysNetDetail').textContent = parts.join(' · ') || '接続情報なし';
+      } else {
+        document.getElementById('sysNetDetail').textContent = online ? '接続中' : 'オフライン';
+      }
+
+      if (performance && performance.memory && performance.memory.usedJSHeapSize) {
+        const used = (performance.memory.usedJSHeapSize / 1048576).toFixed(1);
+        const total = (performance.memory.totalJSHeapSize / 1048576).toFixed(1);
+        document.getElementById('sysHeap').textContent = `${used} / ${total} MB`;
+      } else {
+        document.getElementById('sysHeap').textContent = '非対応';
+      }
+
+      document.getElementById('sysFps').textContent = `${currentFps} FPS`;
+      document.getElementById('miniFps').textContent = `${currentFps} FPS`;
+
+      const ua = navigator.userAgent || '';
+      document.getElementById('sysAgent').textContent = ua.slice(0, 72) + (ua.length > 72 ? '…' : '');
+      updateNetStats();
+    }
+
+    function drawFpsChart() {
+      const canvas = document.getElementById('fpsCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const style = getComputedStyle(document.documentElement);
+      const accent = style.getPropertyValue('--accent').trim() || '#60a5fa';
+      const border = style.getPropertyValue('--border').trim() || '#2a2f3d';
+
+      const maxVal = Math.max(65, ...fpsHistory);
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      const y60 = h - (60 / maxVal) * (h - 6) - 3;
+      ctx.setLineDash([3, 3]);
+      ctx.moveTo(0, y60);
+      ctx.lineTo(w, y60);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      fpsHistory.forEach((v, i) => {
+        const x = (i / (fpsHistory.length - 1)) * w;
+        const y = h - (Math.min(maxVal, v) / maxVal) * (h - 6) - 3;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function fpsLoop(now) {
+      frameCount += 1;
+      if (now - lastFpsTime >= 1000) {
+        currentFps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+        frameCount = 0;
+        lastFpsTime = now;
+        fpsHistory.push(currentFps);
+        if (fpsHistory.length > 40) fpsHistory.shift();
+        document.getElementById('miniFps').textContent = `${currentFps} FPS`;
+        if (state.activeDeckTab === 'sys') {
+          document.getElementById('sysFps').textContent = `${currentFps} FPS`;
+          drawFpsChart();
+        }
+      }
+      requestAnimationFrame(fpsLoop);
+    }
+
+    // Converters
+    function bindConverters() {
+      const decEl = document.getElementById('convDec');
+      const hexEl = document.getElementById('convHex');
+      const binEl = document.getElementById('convBin');
+
+      const updateRadix = (src, val) => {
+        const cleaned = val.trim().replace(/^0x/i, '').replace(/^0b/i, '').replace(/\s+/g, '');
+        if (!cleaned) { decEl.value = ''; hexEl.value = ''; binEl.value = ''; return; }
+        let num = NaN;
+        if (src === 'dec' && /^-?\d+$/.test(cleaned)) num = parseInt(cleaned, 10);
+        if (src === 'hex' && /^[0-9a-f]+$/i.test(cleaned)) num = parseInt(cleaned, 16);
+        if (src === 'bin' && /^[01]+$/.test(cleaned)) num = parseInt(cleaned, 2);
+        if (Number.isNaN(num)) return;
+        if (src !== 'dec') decEl.value = String(num);
+        if (src !== 'hex') hexEl.value = num.toString(16).toUpperCase();
+        if (src !== 'bin') binEl.value = num.toString(2);
+      };
+
+      decEl.addEventListener('input', e => updateRadix('dec', e.target.value));
+      hexEl.addEventListener('input', e => updateRadix('hex', e.target.value));
+      binEl.addEventListener('input', e => updateRadix('bin', e.target.value));
+      document.getElementById('radixResetBtn').addEventListener('click', () => updateRadix('dec', ''));
+
+      const picker = document.getElementById('colorPicker');
+      const cHex = document.getElementById('colorHex');
+      const rgbOut = document.getElementById('colorRgbOut').querySelector('span');
+
+      const syncColor = (hex) => {
+        const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+        if (!m) return;
+        const full = '#' + m[1].toUpperCase();
+        const r = parseInt(m[1].slice(0, 2), 16);
+        const g = parseInt(m[1].slice(2, 4), 16);
+        const b = parseInt(m[1].slice(4, 6), 16);
+        picker.value = full;
+        cHex.value = full;
+        rgbOut.textContent = `rgb(${r}, ${g}, ${b})`;
+      };
+      picker.addEventListener('input', e => syncColor(e.target.value));
+      cHex.addEventListener('input', e => syncColor(e.target.value));
+      document.getElementById('copyRgbBtn').addEventListener('click', () => {
+        copyTextFallback(rgbOut.textContent).then(() => showToast('RGB値をコピーしました'));
+      });
+
+      const pxEl = document.getElementById('convPx');
+      const remEl = document.getElementById('convRem');
+      pxEl.addEventListener('input', () => {
+        const v = parseFloat(pxEl.value);
+        remEl.value = Number.isNaN(v) ? '' : String(Number((v / 16).toFixed(4)));
+      });
+      remEl.addEventListener('input', () => {
+        const v = parseFloat(remEl.value);
+        pxEl.value = Number.isNaN(v) ? '' : String(Number((v * 16).toFixed(2)));
+      });
+    }
+
+    // Command Palette
+    const COMMANDS = [
+      { id: 'theme-dark', group: 'テーマ', label: 'テーマ: ダーク', icon: 'moon', action: () => setTheme('dark') },
+      { id: 'theme-light', group: 'テーマ', label: 'テーマ: ライト', icon: 'sun', action: () => setTheme('light') },
+      { id: 'theme-amber', group: 'テーマ', label: 'テーマ: アンバー（夜間）', icon: 'flame', action: () => setTheme('amber') },
+      { id: 'theme-cyber', group: 'テーマ', label: 'テーマ: サイバー（OLED漆黒）', icon: 'zap', action: () => setTheme('cyber') },
+      { id: 'theme-terminal', group: 'テーマ', label: 'テーマ: ターミナル（CRT風）', icon: 'terminal', action: () => setTheme('terminal') },
+      { id: 'cal-mode', group: 'カレンダー', label: 'カレンダー / 今日の予定ウィジェット切替', icon: 'calendar-clock', action: () => setCalendarViewMode(state.calViewMode === 'calendar' ? 'agenda' : 'calendar') },
+      { id: 'timer-toggle', group: 'タイマー', label: '集中タイマー: 開始 / 一時停止', icon: 'play', action: toggleTimer },
+      { id: 'timer-25', group: 'タイマー', label: '集中タイマー: 25分セット', icon: 'timer', action: () => setTimerPreset(25, '集中') },
+      { id: 'timer-5', group: 'タイマー', label: '集中タイマー: 5分（小休憩）', icon: 'coffee', action: () => setTimerPreset(5, '小休憩') },
+      { id: 'timer-15', group: 'タイマー', label: '集中タイマー: 15分（休憩）', icon: 'coffee', action: () => setTimerPreset(15, '休憩') },
+      { id: 'ambient', group: 'サウンド', label: '環境音（ブラウンノイズ）ON / OFF', icon: 'cloud-rain', action: toggleAmbient },
+      { id: 'focus', group: '表示', label: '大時計フォーカスモードを開く', icon: 'clock', action: openFocusOverlay },
+      { id: 'deck-tasks', group: 'パネル', label: '今日のタスクを開く', icon: 'check-square', action: () => setDeckTab('tasks') },
+      { id: 'deck-bookmarks', group: 'パネル', label: 'ブックマークを開く', icon: 'bookmark', action: () => setDeckTab('bookmarks') },
+      { id: 'deck-net', group: 'パネル', label: 'ネット監視を開く', icon: 'activity', action: () => setDeckTab('net') },
+      { id: 'deck-sys', group: 'パネル', label: 'デバイス診断（FPS / バッテリー）を開く', icon: 'cpu', action: () => setDeckTab('sys') },
+      { id: 'deck-tools', group: 'パネル', label: '基数・カラー変換ツールを開く', icon: 'wrench', action: () => setDeckTab('tools') },
+      { id: 'memo-1', group: 'メモ', label: 'メモ 1 に切替', icon: 'sticky-note', action: () => switchMemo(0) },
+      { id: 'memo-2', group: 'メモ', label: 'メモ 2 に切替', icon: 'sticky-note', action: () => switchMemo(1) },
+      { id: 'memo-3', group: 'メモ', label: 'メモ 3 に切替', icon: 'sticky-note', action: () => switchMemo(2) },
+      { id: 'copy-epoch', group: 'ユーティリティ', label: 'Unixタイムスタンプをコピー', icon: 'copy', action: copyEpoch }
+    ];
+
+    let cmdSelectedIdx = 0;
+    let cmdFiltered = COMMANDS;
+
+    function openCmdPalette() {
+      const bd = document.getElementById('cmdBackdrop');
+      bd.classList.remove('hidden'); bd.classList.add('flex');
+      const input = document.getElementById('cmdInput');
+      input.value = ''; cmdSelectedIdx = 0; renderCmdList('');
+      setTimeout(() => input.focus(), 20);
+    }
+
+    function closeCmdPalette() {
+      const bd = document.getElementById('cmdBackdrop');
+      bd.classList.add('hidden'); bd.classList.remove('flex');
+    }
+
+    function renderCmdList(query) {
+      const q = query.trim().toLowerCase();
+      cmdFiltered = COMMANDS.filter(c => !q || c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q));
+      if (cmdSelectedIdx >= cmdFiltered.length) cmdSelectedIdx = 0;
+      const list = document.getElementById('cmdList');
+      list.innerHTML = '';
+
+      if (cmdFiltered.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'px-3 py-6 text-center text-xs text-muted';
+        li.textContent = '一致するコマンドがありません';
+        list.appendChild(li);
+        return;
+      }
+
+      cmdFiltered.forEach((cmd, idx) => {
+        const li = document.createElement('li');
+        const active = idx === cmdSelectedIdx;
+        li.className = `flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm cursor-pointer transition-colors ${active ? 'accent-soft' : 'hover:bg-white/5'}`;
+        li.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="${cmd.icon}" class="w-4 h-4 shrink-0"></i>
+            <span class="truncate">${cmd.label}</span>
+          </div>
+          <span class="text-[10px] text-muted shrink-0">${cmd.group}</span>
+        `;
+        li.addEventListener('click', () => { closeCmdPalette(); cmd.action(); });
+        list.appendChild(li);
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openFocusOverlay() {
+      const overlay = document.getElementById('focusOverlay');
+      overlay.classList.remove('hidden'); overlay.classList.add('flex');
+    }
+
+    function switchMemo(idx) { state.activeMemoTab = idx; saveState(); renderMemo(); }
+
+    function copyEpoch() {
+      const epoch = String(Math.floor(Date.now() / 1000));
+      copyTextFallback(epoch).then(() => showToast(`EPOCH ${epoch} をコピーしました`));
+    }
+
+    // Event bindings
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const idx = THEMES.findIndex(t => t.id === state.theme);
+      setTheme(THEMES[(idx + 1) % THEMES.length].id);
+    });
+
+    document.getElementById('calModeCalendarBtn').addEventListener('click', () => setCalendarViewMode('calendar'));
+    document.getElementById('calModeAgendaBtn').addEventListener('click', () => setCalendarViewMode('agenda'));
+    document.getElementById('openTodayEventModalBtn').addEventListener('click', () => {
+      const now = new Date();
+      openEventModal(now.getFullYear(), now.getMonth(), now.getDate());
+    });
+    document.getElementById('agendaAddBtn').addEventListener('click', () => {
+      const now = new Date();
+      openEventModal(now.getFullYear(), now.getMonth(), now.getDate());
+    });
+
+    document.getElementById('cmdOpenBtn').addEventListener('click', openCmdPalette);
+    document.getElementById('cmdCloseBtn').addEventListener('click', closeCmdPalette);
+    document.getElementById('cmdBackdrop').addEventListener('click', (e) => { if (e.target.id === 'cmdBackdrop') closeCmdPalette(); });
+
+    document.getElementById('cmdInput').addEventListener('input', (e) => { cmdSelectedIdx = 0; renderCmdList(e.target.value); });
+    document.getElementById('cmdInput').addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (cmdFiltered.length) { cmdSelectedIdx = (cmdSelectedIdx + 1) % cmdFiltered.length; renderCmdList(e.target.value); } }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (cmdFiltered.length) { cmdSelectedIdx = (cmdSelectedIdx - 1 + cmdFiltered.length) % cmdFiltered.length; renderCmdList(e.target.value); } }
+      else if (e.key === 'Enter') { e.preventDefault(); const cmd = cmdFiltered[cmdSelectedIdx]; if (cmd) { closeCmdPalette(); cmd.action(); } }
+    });
+
+    document.getElementById('ambientBtn').addEventListener('click', toggleAmbient);
+    document.getElementById('focusModeBtn').addEventListener('click', openFocusOverlay);
+    document.getElementById('copyEpochBtn').addEventListener('click', copyEpoch);
+
+    document.getElementById('focusOverlay').addEventListener('click', () => {
+      const overlay = document.getElementById('focusOverlay');
+      overlay.classList.add('hidden'); overlay.classList.remove('flex');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const bd = document.getElementById('cmdBackdrop');
+        if (bd.classList.contains('hidden')) openCmdPalette(); else closeCmdPalette();
+        return;
+      }
+      if (e.key === 'Escape') {
+        closeCmdPalette(); closeEventModal();
+        const overlay = document.getElementById('focusOverlay');
+        overlay.classList.add('hidden'); overlay.classList.remove('flex');
+        return;
+      }
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === ' ') { e.preventDefault(); toggleTimer(); }
+      else if (['1', '2', '3', '4'].includes(e.key)) switchMemo(Number(e.key) - 1);
+    });
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => showToast('この表示環境では全画面が制限されています'));
+        }
+      } else document.exitFullscreen().catch(() => {});
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      document.getElementById('fsIcon').setAttribute('data-lucide', document.fullscreenElement ? 'minimize-2' : 'maximize-2');
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('toggle24Btn').addEventListener('click', () => { state.use24h = !state.use24h; saveState(); updateClock(); });
+    document.getElementById('toggleSecBtn').addEventListener('click', () => { state.showSeconds = !state.showSeconds; saveState(); updateClock(); });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTimerPreset(Number(btn.dataset.preset), btn.dataset.label));
+    });
+
+    document.getElementById('timerStartBtn').addEventListener('click', toggleTimer);
+    document.getElementById('timerResetBtn').addEventListener('click', () => setTimerPreset(timerPresetMin, timerModeLabel));
+    document.getElementById('timerMinusBtn').addEventListener('click', () => adjustTimer(-1));
+    document.getElementById('timerPlusBtn').addEventListener('click', () => adjustTimer(1));
+
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      state.muted = !state.muted; saveState(); updateTimerUI(); showToast(state.muted ? '通知音 OFF' : '通知音 ON');
+    });
+
+    document.getElementById('calPrevBtn').addEventListener('click', () => { calMonth -= 1; if (calMonth < 0) { calMonth = 11; calYear -= 1; } renderCalendar(); });
+    document.getElementById('calNextBtn').addEventListener('click', () => { calMonth += 1; if (calMonth > 11) { calMonth = 0; calYear += 1; } renderCalendar(); });
+
+    const goToday = () => { const now = new Date(); calYear = now.getFullYear(); calMonth = now.getMonth(); renderCalendar(); };
+    document.getElementById('calTodayBtn').addEventListener('click', goToday);
+    document.getElementById('calTitleBtn').addEventListener('click', goToday);
+
+    document.querySelectorAll('.memo-tab').forEach(btn => btn.addEventListener('click', () => switchMemo(Number(btn.dataset.memoTab))));
+    document.querySelectorAll('.deck-tab').forEach(btn => btn.addEventListener('click', () => setDeckTab(btn.dataset.deckTab)));
+
+    function syncMemoAutoExpand() {
+      const memoCard = document.getElementById('memoCard');
+      const deckCard = document.getElementById('deckCard');
+      const input = document.getElementById('memoInput');
+      if (!memoCard || !deckCard || !input) return;
+
+      const text = input.value || '';
+      const lineCount = text.split(/\r?\n/).length;
+      const isFocused = document.activeElement === input;
+      const needsExpand = text.length >= 160 || lineCount >= 6 || (isFocused && (text.length >= 80 || lineCount >= 4));
+
+      if (needsExpand) {
+        memoCard.classList.remove('lg:flex-[0.55]');
+        memoCard.classList.add('lg:flex-[1.25]');
+        deckCard.classList.remove('lg:flex-[1.45]');
+        deckCard.classList.add('lg:flex-[0.75]');
+      } else {
+        memoCard.classList.remove('lg:flex-[1.25]');
+        memoCard.classList.add('lg:flex-[0.55]');
+        deckCard.classList.remove('lg:flex-[0.75]');
+        deckCard.classList.add('lg:flex-[1.45]');
+      }
+    }
+
+    document.getElementById('memoInput').addEventListener('input', (e) => {
+      const val = e.target.value;
+      const memo = state.memos[state.activeMemoTab];
+      memo.text = val; memo.updatedAt = new Date().toISOString();
+      document.getElementById('memoCharCount').textContent = `${val.length} 文字`;
+      document.getElementById('memoUpdated').textContent = formatRelativeTime(memo.updatedAt);
+      syncMemoAutoExpand();
+      saveState();
+    });
+    document.getElementById('memoInput').addEventListener('focus', syncMemoAutoExpand);
+    document.getElementById('memoInput').addEventListener('blur', syncMemoAutoExpand);
+
+    document.getElementById('copyMemoBtn').addEventListener('click', () => {
+      const text = state.memos[state.activeMemoTab].text;
+      if (!text) { showToast('コピーする内容がありません'); return; }
+      copyTextFallback(text).then(() => showToast('メモをコピーしました'));
+    });
+
+    document.getElementById('clearMemoBtn').addEventListener('click', () => {
+      const memo = state.memos[state.activeMemoTab];
+      if (!memo.text) return;
+      if (!clearPending) {
+        clearPending = true;
+        document.getElementById('clearMemoLabel').textContent = '本当に消去?';
+        clearConfirmTimer = setTimeout(resetClearButton, 3000);
+      } else {
+        memo.text = ''; memo.updatedAt = null; saveState(); renderMemo(); showToast('メモを消去しました');
+      }
+    });
+
+    document.getElementById('taskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('taskInput');
+      const text = input.value.trim();
+      if (!text) return;
+      state.tasks.unshift({ id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), text, done: false });
+      input.value = ''; saveState(); renderTasks();
+    });
+
+    document.getElementById('clearDoneBtn').addEventListener('click', () => {
+      state.tasks = state.tasks.filter(t => !t.done); saveState(); renderTasks(); showToast('完了済みのタスクを削除しました');
+    });
+
+    document.getElementById('bookmarkForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const titleEl = document.getElementById('bookmarkTitleInput');
+      const urlEl = document.getElementById('bookmarkUrlInput');
+      const url = normalizeUrl(urlEl.value);
+      if (!url) return;
+      const title = titleEl.value.trim() || url.replace(/^https?:\/\//i, '');
+      state.bookmarks.unshift({ id: 'bm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), title, url });
+      titleEl.value = ''; urlEl.value = '';
+      saveState(); renderBookmarks(); showToast('ブックマークを追加しました');
+    });
+
+    document.getElementById('netToggleBtn').addEventListener('click', toggleNetMonitor);
+    document.getElementById('netPingOnceBtn').addEventListener('click', measureLatencyOnce);
+    document.getElementById('netClearBtn').addEventListener('click', () => {
+      netHistory = []; netFailCount = 0; updateNetStats(); drawNetChart();
+      document.getElementById('netStatusText').textContent = 'クリア済み';
+    });
+
+    document.getElementById('sysCopyBtn').addEventListener('click', () => {
+      const summary = [
+        `Screen: ${document.getElementById('sysScreen').textContent}`,
+        `Viewport: ${document.getElementById('sysViewport').textContent}`,
+        `FPS: ${currentFps}`,
+        `CPU: ${document.getElementById('sysCpu').textContent}`,
+        `RAM: ${document.getElementById('sysRam').textContent}`,
+        `Battery: ${document.getElementById('sysBattery').textContent}`,
+        `Network: ${document.getElementById('sysNet').textContent} (${document.getElementById('sysNetDetail').textContent})`
+      ].join('\\n');
+      copyTextFallback(summary).then(() => showToast('デバイス情報をコピーしました'));
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.activeDeckTab === 'sys') { updateTelemetry(); drawFpsChart(); }
+      if (state.activeDeckTab === 'net') { drawNetChart(); }
+    });
+    window.addEventListener('online', updateTelemetry);
+    window.addEventListener('offline', updateTelemetry);
+
+    document.getElementById('eventModalCloseBtn').addEventListener('click', closeEventModal);
+    document.getElementById('eventModalBackdrop').addEventListener('click', (e) => { if (e.target.id === 'eventModalBackdrop') closeEventModal(); });
+
+    function normalizeTimeText(raw) {
+      const s = String(raw || '').trim().replace(/[：．]/g, ':').replace(/\s+/g, '');
+      if (!s) return '';
+      let h = null, m = null;
+      const mColon = /^(\d{1,2}):(\d{1,2})$/.exec(s);
+      if (mColon) { h = Number(mColon[1]); m = Number(mColon[2]); }
+      else if (/^\d{3,4}$/.test(s)) {
+        h = Number(s.slice(0, s.length - 2));
+        m = Number(s.slice(-2));
+      } else if (/^\d{1,2}$/.test(s)) {
+        h = Number(s);
+        m = 0;
+      }
+      if (h === null || m === null || Number.isNaN(h) || Number.isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) {
+        return null;
+      }
+      return `${pad2(h)}:${pad2(m)}`;
+    }
+
+    function applyMemoTransform(fn, toastMsg) {
+      const idx = state.activeMemoTab;
+      const memo = state.memos[idx] || { text: '', updatedAt: null };
+      const next = fn(memo.text || '');
+      if (next === null || next === undefined) return;
+      memo.text = next;
+      memo.updatedAt = new Date().toISOString();
+      state.memos[idx] = memo;
+      saveState();
+      renderMemo();
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    document.getElementById('memoFormatJsonBtn').addEventListener('click', () => {
+      applyMemoTransform((txt) => {
+        try {
+          return JSON.stringify(JSON.parse(txt), null, 2);
+        } catch (e) {
+          showToast('JSONとして解釈できませんでした');
+          return null;
+        }
+      }, 'JSONを整形しました');
+    });
+
+    document.getElementById('memoSortLinesBtn').addEventListener('click', () => {
+      applyMemoTransform((txt) => txt.split(/\r?\n/).sort((a, b) => a.localeCompare(b, 'ja')).join('\n'), '行をソートしました');
+    });
+
+    document.getElementById('memoDedupLinesBtn').addEventListener('click', () => {
+      applyMemoTransform((txt) => Array.from(new Set(txt.split(/\r?\n/))).join('\n'), '重複行を削除しました');
+    });
+
+    document.getElementById('memoInsertTsBtn').addEventListener('click', () => {
+      const now = new Date();
+      const stamp = `[${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}] `;
+      applyMemoTransform((txt) => (txt ? txt + '\n' : '') + stamp, 'タイムスタンプを追加しました');
+    });
+
+    document.getElementById('memoInsertChecklistBtn').addEventListener('click', () => {
+      const tpl = '## メモ\n- [ ] \n- [ ] \n\n### 気づき\n- ';
+      applyMemoTransform((txt) => (txt ? txt + '\n\n' : '') + tpl, 'テンプレを挿入しました');
+    });
+
+    document.getElementById('eventTimeInput').addEventListener('blur', (e) => {
+      const norm = normalizeTimeText(e.target.value);
+      if (norm) e.target.value = norm;
+    });
+
+    document.getElementById('eventEndTimeInput').addEventListener('blur', (e) => {
+      const norm = normalizeTimeText(e.target.value);
+      if (norm) e.target.value = norm;
+    });
+
+    document.getElementById('eventForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!selectedEventDate) return;
+      const titleInput = document.getElementById('eventTitleInput');
+      const timeInput = document.getElementById('eventTimeInput');
+      const endTimeInput = document.getElementById('eventEndTimeInput');
+      const title = titleInput.value.trim();
+      if (!title) return;
+      const normTime = normalizeTimeText(timeInput.value);
+      if (normTime === null) {
+        showToast('開始時刻は 09:30 / 930 / 18 の形式で入力してください');
+        timeInput.focus();
+        return;
+      }
+      const normEndTime = normalizeTimeText(endTimeInput.value);
+      if (normEndTime === null) {
+        showToast('終了時刻は 10:30 / 1030 / 19 の形式で入力してください');
+        endTimeInput.focus();
+        return;
+      }
+      if (normEndTime && !normTime) {
+        showToast('終了時刻を入れる場合は開始時刻も入力してください');
+        timeInput.focus();
+        return;
+      }
+      if (!state.events[selectedEventDate]) state.events[selectedEventDate] = [];
+      state.events[selectedEventDate].push({
+        id: 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        time: normTime,
+        endTime: normEndTime,
+        title
+      });
+      titleInput.value = ''; timeInput.value = ''; endTimeInput.value = '';
+      saveState(); renderEventList(); renderCalendar(); showToast('予定を追加しました');
+    });
+
+    // Init
+    document.getElementById('netTargetInput').value = state.netTarget || defaultState.netTarget;
+    applyTheme();
+    updateClock();
+    setInterval(updateClock, 1000);
+    setInterval(() => { if (state.activeDeckTab === 'sys') updateTelemetry(); }, 2000);
+    updateTimerUI();
+    renderCalendar();
+    setCalendarViewMode(state.calViewMode || 'calendar');
+    renderMemo();
+    renderTasks();
+    renderBookmarks();
+    setDeckTab(state.activeDeckTab || 'tasks');
+    bindConverters();
+    initBattery();
+    updateTelemetry();
+    requestAnimationFrame(fpsLoop);
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
